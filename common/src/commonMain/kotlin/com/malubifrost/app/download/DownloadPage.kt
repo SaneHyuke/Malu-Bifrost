@@ -104,7 +104,7 @@ fun DownloadPage() {
             val binary = downloader.binaryInform(info.model, info.region, version4)
             downloadMessage = "Iniciando ${binary.fileName} (${formatSize(binary.sizeBytes)})…"
             downloader.binaryInit(binary, info.region)
-            val outputName = binary.fileName.removeSuffix(".enc4") + ".zip"
+            val outputName = binary.fileName.removeSuffix(".enc4").let { if (it.endsWith(".zip")) it else "$it.zip" }
             val output = openFirmwareOutput(outputName)
             try {
                 downloader.download(
