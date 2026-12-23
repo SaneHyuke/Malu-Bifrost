@@ -17,6 +17,7 @@ compose.desktop {
             description = "Malu Bifrost — Samsung firmware downloader"
             linux {
                 iconFile.set(project.file("src/main/resources/icon.png"))
+                debPackageVersion = "2.1.0-2"
             }
             windows {
                 iconFile.set(project.file("src/main/resources/icon.ico"))
@@ -50,7 +51,9 @@ val packageDebNoDeps by tasks.registering {
         val debianDir = File(workDir, "DEBIAN")
         val control = File(debianDir, "control")
         control.writeText(
-            control.readLines().filterNot { it.startsWith("Depends:") }.joinToString("\n") + "\n"
+            control.readLines()
+                .filterNot { it.startsWith("Depends:") || it.startsWith("Provides:") }
+                .joinToString("\n") + "\n"
         )
         val desktopFile = "/opt/malu-bifrost/lib/malu-bifrost-malu-bifrost.desktop"
         listOf("postinst", "prerm").forEach { name ->
