@@ -2,6 +2,7 @@ package com.malubifrost.app.download
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
@@ -13,25 +14,84 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.malubifrost.app.components.PrimaryButton
 import com.malubifrost.app.components.SecondaryButton
+import com.malubifrost.app.firmware.FirmwareUpdateChecker
+import com.malubifrost.app.firmware.FirmwareUpdateInfo
+import com.malubifrost.app.firmware.UpdateCheckResult
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val CSC_HINTS = listOf("ZTO (Brasil)", "ZVV (Brasil Vivo)", "ZBM (Brasil Claro)", "TMM (Brasil TIM)", "XAR (EUA)", "EUX (Europa)", "ARO (Argentina)")
 
+private fun formatSize(bytes: Long?): String = when {
+    bytes == null -> ""
+    bytes >= 1_000_000_000 -> "%.2f GB".format(bytes / 1_000_000_000.0)
+    bytes >= 1_000_000 -> "%.0f MB".format(bytes / 1_000_000.0)
+    else -> "${bytes / 1_000} KB"
+}
+
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@androidx.compose.runtime.Composable
+@Composable
 fun DownloadPage() {
     var model by remember { mutableStateOf("") }
     var csc by remember { mutableStateOf("") }
     var pda by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("Preencha os dados do aparelho para iniciar a consulta.") }
+    var status by remember { mutableStateOf("Preencha modelo e CSC: o PDA mais recente é verificado automaticamente.") }
+    var result by remember { mutableStateOf<FirmwareUpdateInfo?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var autoCheckedKey by remember { mutableStateOf<String?>(null) }
+
+    val scope = rememberCoroutineScope()
+    val checker = remember { FirmwareUpdateChecker() }
+    DisposableEffect(checker) {
+        onDispose { checker.close() }
+    }
+
+    suspend fun runCheck() {
+        working = true
+        result = null
+        error = null
+        when (val check = checker.checkLatest(model, csc)) {
+            is UpdateCheckResult.Success -> {
+                result = check.info
+                status = "Último PDA verificado automaticamente para ${check.info.model} (${check.info.region})."
+            }
+            is UpdateCheckResult.Error -> {
+                error = check.message
+                status = check.message
+            }
+        }
+        working = false
+    }
+
+    // Consulta automática do PDA assim que modelo e CSC estiverem completos.
+    LaunchedEffect(model, csc) {
+        val key = "${model.trim().uppercase()}|${csc.trim().uppercase()}"
+        if (model.trim().length >= 5 && csc.trim().length == 3) {
+            if (key != autoCheckedKey) {
+                delay(700)
+                autoCheckedKey = key
+                runCheck()
+            }
+        } else {
+            result = null
+            error = null
+            status = "Preencha modelo e CSC: o PDA mais recente é verificado automaticamente."
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -55,34 +115,91 @@ fun DownloadPage() {
                 )
                 OutlinedTextField(
                     value = pda, onValueChange = { pda = it },
-                    label = { Text("Versão / PDA (opcional, ex.: S918BXXU)") },
+                    label = { Text("Seu PDA atual (opcional, para comparar)") },
                     singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
-                androidx.compose.foundation.layout.Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryButton(
-                        text = if (working) "Buscando…" else "Baixar firmware",
-                        onClick = {
-                            working = true
-                            status = "Consulta iniciada para $model ($csc). Neste build limpo a conexão de rede não está embutida; configure o backend em Ajustes."
-                        },
-                        enabled = !working && model.isNotBlank()
+                        text = if (working) "Verificando…" else "Verificar novamente",
+                        onClick = { scope.launch { runCheck() } },
+                        enabled = !working && model.isNotBlank() && csc.isNotBlank()
                     )
                     SecondaryButton("Limpar campos", onClick = {
                         model = ""; csc = ""; pda = ""
+                        result = null
+                        error = null
+                        autoCheckedKey = null
+                        status = "Preencha modelo e CSC: o PDA mais recente é verificado automaticamente."
                     })
                 }
                 if (working) {
-                    androidx.compose.foundation.layout.Row(
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         CircularProgressIndicator(modifier = Modifier.padding(4.dp), strokeWidth = 2.dp)
-                        Text("Verificando disponibilidade…", style = MaterialTheme.typography.bodySmall)
+                        Text("Verificando PDA no servidor Samsung…", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        result?.let { info ->
+            val enteredPda = pda.trim().uppercase()
+            val isUpToDate = enteredPda.isNotEmpty() &&
+                (enteredPda == info.pda || enteredPda == info.fullVersion)
+
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        when {
+                            enteredPda.isEmpty() -> "Último PDA disponível"
+                            isUpToDate -> "Seu aparelho está atualizado"
+                            else -> "Atualização disponível"
+                        },
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text("Modelo: ${info.model} · CSC: ${info.region}", style = MaterialTheme.typography.bodySmall)
+                    Text("PDA / CSC / Bootloader:", style = MaterialTheme.typography.labelMedium)
+                    Text(info.fullVersion, style = MaterialTheme.typography.titleSmall)
+                    info.androidVersion?.let {
+                        Text("Android: $it", style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (enteredPda.isNotEmpty() && !isUpToDate) {
+                        Text(
+                            "PDA informado: $enteredPda → mais recente: ${info.pda}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    SecondaryButton("Usar PDA mais recente", onClick = { pda = info.pda })
+                }
+            }
+
+            if (info.upgrades.isNotEmpty()) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Últimos caminhos de atualização (PDA/CSC/Bootloader)", style = MaterialTheme.typography.titleSmall)
+                        info.upgrades.take(5).forEach { entry ->
+                            val size = formatSize(entry.fileSizeBytes)
+                            Text(
+                                if (size.isEmpty()) entry.version else "${entry.version} · $size",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (error != null) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                Text(
+                    error ?: "",
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
             }
         }
 

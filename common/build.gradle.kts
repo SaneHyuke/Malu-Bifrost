@@ -50,11 +50,13 @@ kotlin {
                 implementation(compose.material3)
                 implementation(compose.ui)
                 implementation(compose.components.resources)
+                implementation("io.ktor:ktor-client-core:2.3.12")
             }
         }
         jvmMain {
             dependencies {
                 implementation(compose.desktop.currentOs)
+                implementation("io.ktor:ktor-client-okhttp:2.3.12")
             }
         }
         androidMain {
@@ -62,6 +64,12 @@ kotlin {
                 implementation("androidx.compose.material3:material3:1.3.1")
                 implementation("androidx.activity:activity-compose:1.9.3")
                 implementation("androidx.activity:activity-ktx:1.9.3")
+                implementation("io.ktor:ktor-client-okhttp:2.3.12")
+            }
+        }
+        iosMain {
+            dependencies {
+                implementation("io.ktor:ktor-client-darwin:2.3.12")
             }
         }
     }

@@ -13,7 +13,7 @@
 
 ## Funcionalidades da interface
 
-- Aba **Baixar**: modelo, região/CSC e versão (PDA) do firmware, com CSCs de exemplo.
+- Aba **Baixar**: modelo, região/CSC e PDA atual opcional, com CSCs de exemplo; **verificação automática do PDA mais recente** assim que modelo e CSC são preenchidos, consultando diretamente o serviço público FOTA da Samsung (`fota-cloud-dn.ospserver.net`), com exibição de PDA/CSC/Bootloader, versão do Android, comparativo com o PDA informado e caminhos recentes de atualização.
 - Aba **Criptografia**: entrada para arquivos `.enc4` / `.enc5` e chave de descriptografia.
 - Aba **Histórico**: lista local de consultas com limpeza.
 - Aba **Ajustes**: modo escuro, preferências de download e dados do servidor.
