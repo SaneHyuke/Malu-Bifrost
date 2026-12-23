@@ -13,9 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.malubifrost.app.Res
+import com.malubifrost.app.logo
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun AboutPage() {
@@ -25,7 +27,7 @@ fun AboutPage() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
-            painter = painterResource("drawable/logo.png"),
+            painter = painterResource(Res.drawable.logo),
             contentDescription = null,
             tint = androidx.compose.ui.graphics.Color.Unspecified,
             modifier = Modifier.size(96.dp)
@@ -37,7 +39,7 @@ fun AboutPage() {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Mantenedor: Sane Hyuke", style = MaterialTheme.typography.titleSmall)
                 Text("Versão: 2.1.0", style = MaterialTheme.typography.bodySmall)
-                Text("Plataformas: Android, Desktop (JVM), iOS planejado", style = MaterialTheme.typography.bodySmall)
+                Text("Plataformas: Windows, Linux, macOS, Android, iOS", style = MaterialTheme.typography.bodySmall)
             }
         }
 

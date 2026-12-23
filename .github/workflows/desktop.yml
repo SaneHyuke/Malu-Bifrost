@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  linux:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,19 +21,69 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Build desktop uber JAR
-        run: chmod +x ./gradlew && ./gradlew :desktop:packageUberJarForCurrentOS --stacktrace
+      - name: Install Linux packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot rpm
 
-      - name: Upload desktop JAR artifact
+      - name: Build Linux DEB, RPM and uber JAR
+        run: chmod +x ./gradlew && ./gradlew :desktop:packageDeb :desktop:packageRpm :desktop:packageUberJarForCurrentOS --stacktrace
+
+      - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Malu-Bifrost-Desktop-Jar
-          path: desktop/build/compose/jars/*.jar
+          name: Malu-Bifrost-Linux
+          path: |
+            desktop/build/compose/binaries/main/deb/*.deb
+            desktop/build/compose/binaries/main/rpm/*.rpm
+            desktop/build/compose/jars/*.jar
 
-      - name: Attach JAR to release
+      - name: Attach Linux packages to release
+        if: github.event_name == 'release'
         uses: ncipollo/release-action@v1
         with:
-          artifacts: desktop/build/compose/jars/*.jar
+          artifacts: |
+            desktop/build/compose/binaries/main/deb/*.deb
+            desktop/build/compose/binaries/main/rpm/*.rpm
+            desktop/build/compose/jars/*.jar
+          tag: ${{ github.ref_name }}
+          allowUpdates: true
+          replacesArtifacts: false
+          omitBodyDuringUpdate: true
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build Windows EXE installer and uber JAR
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Program Files (x86)\WiX Toolset v3.14\bin;$env:PATH"
+          .\gradlew.bat :desktop:packageExe :desktop:packageUberJarForCurrentOS --stacktrace
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Malu-Bifrost-Windows
+          path: |
+            desktop/build/compose/binaries/main/exe/*.exe
+            desktop/build/compose/jars/*.jar
+
+      - name: Attach Windows packages to release
+        if: github.event_name == 'release'
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: |
+            desktop/build/compose/binaries/main/exe/*.exe
+            desktop/build/compose/jars/*.jar
           tag: ${{ github.ref_name }}
           allowUpdates: true
           replacesArtifacts: false

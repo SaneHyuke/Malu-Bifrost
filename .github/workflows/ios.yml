@@ -1,0 +1,76 @@
+name: iOS Build (Malu Bifrost)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build Kotlin/Native iOS frameworks
+        run: chmod +x ./gradlew && ./gradlew :common:linkIosArm64 :common:linkIosSimulatorArm64 :common:linkIosX64 --stacktrace
+
+      - name: Assemble universal Simulator framework and Xcode project
+        run: |
+          mkdir -p iosApp/Frameworks build/ios/Payload
+          rm -rf iosApp/Frameworks/MaluBifrost.framework
+          cp -R common/build/bin/iosSimulatorArm64/releaseFramework/MaluBifrost.framework iosApp/Frameworks/MaluBifrost.framework
+          lipo -create \
+            common/build/bin/iosSimulatorArm64/releaseFramework/MaluBifrost.framework/MaluBifrost \
+            common/build/bin/iosX64/releaseFramework/MaluBifrost.framework/MaluBifrost \
+            -output iosApp/Frameworks/MaluBifrost.framework/MaluBifrost
+          xcodegen generate --spec iosApp/project.yml
+
+      - name: Build unsigned iOS Simulator app
+        run: |
+          xcodebuild -project iosApp/MaluBifrost.xcodeproj -scheme MaluBifrost \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios-sim \
+            CODE_SIGNING_ALLOWED=NO build
+          cp -R build/ios-sim/Build/Products/Release-iphonesimulator/MaluBifrost.app build/ios/Payload/
+          (cd build/ios && zip -qry ../MaluBifrost-iOS-Simulator.zip Payload)
+
+      - name: Package Kotlin frameworks (device + simulator)
+        run: |
+          mkdir -p build/ios-frameworks
+          cp -R common/build/bin/iosArm64/releaseFramework/MaluBifrost.framework build/ios-frameworks/device/
+          cp -R common/build/bin/iosSimulatorArm64/releaseFramework/MaluBifrost.framework build/ios-frameworks/simulator/
+          (cd build/ios-frameworks && zip -qry ../MaluBifrost-iOS-Frameworks.zip device simulator)
+
+      - name: Upload iOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Malu-Bifrost-iOS
+          path: |
+            build/MaluBifrost-iOS-Simulator.zip
+            build/MaluBifrost-iOS-Frameworks.zip
+
+      - name: Attach iOS artifacts to release
+        if: github.event_name == 'release'
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: |
+            build/MaluBifrost-iOS-Simulator.zip
+            build/MaluBifrost-iOS-Frameworks.zip
+          tag: ${{ github.ref_name }}
+          allowUpdates: true
+          replacesArtifacts: false
+          omitBodyDuringUpdate: true

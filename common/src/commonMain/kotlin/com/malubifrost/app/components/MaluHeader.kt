@@ -18,9 +18,11 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.malubifrost.app.Res
+import com.malubifrost.app.logo
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun MaluHeader() {
@@ -37,7 +39,7 @@ fun MaluHeader() {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             Icon(
-                painter = painterResource("drawable/logo.png"),
+                painter = painterResource(Res.drawable.logo),
                 contentDescription = "Malu Bifrost",
                 tint = androidx.compose.ui.graphics.Color.Unspecified,
                 modifier = Modifier.size(52.dp)

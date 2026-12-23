@@ -1,3 +1,5 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
 plugins {
     kotlin("jvm")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -8,6 +10,7 @@ compose.desktop {
     application {
         mainClass = "com.malubifrost.app.desktop.MainKt"
         nativeDistributions {
+            targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Exe)
             packageName = "malu-bifrost"
             packageVersion = "2.1.0"
             vendor = "Sane Hyuke"
@@ -28,4 +31,5 @@ compose.desktop {
 dependencies {
     implementation(project(":common"))
     implementation(compose.desktop.currentOs)
+    implementation(compose.components.resources)
 }
