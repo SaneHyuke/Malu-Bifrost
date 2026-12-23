@@ -35,12 +35,6 @@ kotlin {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
-    listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "MaluBifrost"
-            isStatic = true
-        }
-    }
 
     sourceSets {
         commonMain {
@@ -65,11 +59,6 @@ kotlin {
                 implementation("androidx.activity:activity-compose:1.9.3")
                 implementation("androidx.activity:activity-ktx:1.9.3")
                 implementation("io.ktor:ktor-client-okhttp:2.3.12")
-            }
-        }
-        iosMain {
-            dependencies {
-                implementation("io.ktor:ktor-client-darwin:2.3.12")
             }
         }
     }
