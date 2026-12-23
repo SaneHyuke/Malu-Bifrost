@@ -1,0 +1,40 @@
+name: Desktop Build (Malu Bifrost)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build desktop uber JAR
+        run: chmod +x ./gradlew && ./gradlew :desktop:packageUberJarForCurrentOS --stacktrace
+
+      - name: Upload desktop JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Malu-Bifrost-Desktop-Jar
+          path: desktop/build/compose/jars/*.jar
+
+      - name: Attach JAR to release
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: desktop/build/compose/jars/*.jar
+          tag: ${{ github.ref_name }}
+          allowUpdates: true
+          replacesArtifacts: false
+          omitBodyDuringUpdate: true

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="1024" height="1024" viewBox="0 0 512 512" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="maluGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F7AFF"/>
+      <stop offset="1" stop-color="#8A5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="url(#maluGradient)"/>
+  <path d="M178 362 L178 168 L256 294 L334 168 L334 362"
+        fill="none" stroke="#ffffff" stroke-width="36"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M386 92 L396.6 123.4 L428 134 L396.6 144.6 L386 176 L375.4 144.6 L344 134 L375.4 123.4 Z" fill="#ffffff"/>
+  <path d="M138 132 L143.2 144.8 L156 150 L143.2 155.2 L138 168 L132.8 155.2 L120 150 L132.8 144.8 Z" fill="#ffffff"/>
+</svg>
