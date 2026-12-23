@@ -2,6 +2,8 @@
 
 **Samsung firmware downloader** — interface no estilo Samsung One UI, escrita do zero em Kotlin Multiplatform / Compose Multiplatform.
 
+![Malu Bifrost — verificação automática de PDA](marketing/screenshot-linux.png)
+
 - **Mantenedor:** Sane Hyuke
 - **Versão:** 2.1.0
 - **Licença:** MIT (Copyright (c) 2026 Sane Hyuke)
