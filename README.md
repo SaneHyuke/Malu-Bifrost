@@ -47,11 +47,12 @@ MaluBifrost/
 # artefato: desktop/build/compose/jars/malu-bifrost-linux-x64-2.1.0.jar
 java -jar desktop/build/compose/jars/*.jar
 
-# Instaladores DEB / RPM (requer fakeroot e rpm)
+# Instaladores DEB (sem dependências) / RPM (requer fakeroot e rpm)
 sudo apt-get install -y fakeroot rpm
-./gradlew :desktop:packageDeb :desktop:packageRpm
+./gradlew :desktop:packageDebNoDeps :desktop:packageRpm
 # artefatos: desktop/build/compose/binaries/main/deb/*.deb
 #            desktop/build/compose/binaries/main/rpm/*.rpm
+# instalar:  sudo dpkg -i desktop/build/compose/binaries/main/deb/*.deb
 ```
 
 ### Desktop — Windows (x64)
