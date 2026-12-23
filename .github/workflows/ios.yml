@@ -21,11 +21,16 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Build Kotlin/Native iOS frameworks
-        run: chmod +x ./gradlew && ./gradlew :common:linkIosArm64 :common:linkIosSimulatorArm64 :common:linkIosX64 --stacktrace
+        run: gradle :common:linkIosArm64 :common:linkIosSimulatorArm64 :common:linkIosX64 --stacktrace
 
       - name: Assemble universal Simulator framework and Xcode project
         run: |
