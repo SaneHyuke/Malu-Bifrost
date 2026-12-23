@@ -37,8 +37,12 @@ private val CSC_HINTS = listOf("ZTO (Brasil)", "ZVV (Brasil Vivo)", "ZBM (Brasil
 
 private fun formatSize(bytes: Long?): String = when {
     bytes == null -> ""
-    bytes >= 1_000_000_000 -> "%.2f GB".format(bytes / 1_000_000_000.0)
-    bytes >= 1_000_000 -> "%.0f MB".format(bytes / 1_000_000.0)
+    bytes >= 1_000_000_000 -> {
+        val whole = bytes / 1_000_000_000
+        val decimals = (bytes % 1_000_000_000 / 10_000_000).toString().padStart(2, '0')
+        "$whole.$decimals GB"
+    }
+    bytes >= 1_000_000 -> "${bytes / 1_000_000} MB"
     else -> "${bytes / 1_000} KB"
 }
 
