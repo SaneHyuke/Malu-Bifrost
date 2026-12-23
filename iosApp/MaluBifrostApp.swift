@@ -13,7 +13,7 @@ struct MaluBifrostApp: App {
 
 private struct ComposeHostView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewController()
+        IosEntryPoint.shared.mainViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

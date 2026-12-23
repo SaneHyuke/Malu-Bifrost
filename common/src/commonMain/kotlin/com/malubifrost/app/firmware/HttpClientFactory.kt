@@ -1,5 +1,5 @@
 package com.malubifrost.app.firmware
 
-import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngineFactory
 
-expect fun createHttpClient(): HttpClient
+expect fun httpEngineFactory(): HttpClientEngineFactory<*>

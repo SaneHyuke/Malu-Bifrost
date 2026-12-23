@@ -1,5 +1,6 @@
 package com.malubifrost.app.firmware
 
+import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -37,7 +38,7 @@ sealed interface UpdateCheckResult {
  * model + CSC combination.
  */
 class FirmwareUpdateChecker {
-    private val client = createHttpClient()
+    private val client = HttpClient(httpEngineFactory())
 
     suspend fun checkLatest(model: String, region: String): UpdateCheckResult {
         val cleanModel = model.trim().uppercase()

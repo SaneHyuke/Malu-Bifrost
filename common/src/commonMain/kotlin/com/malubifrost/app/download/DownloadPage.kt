@@ -11,6 +11,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,9 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.malubifrost.app.components.PrimaryButton
 import com.malubifrost.app.components.SecondaryButton
+import com.malubifrost.app.firmware.DownloadProgress
 import com.malubifrost.app.firmware.FirmwareUpdateChecker
 import com.malubifrost.app.firmware.FirmwareUpdateInfo
+import com.malubifrost.app.firmware.FusDownloadClient
 import com.malubifrost.app.firmware.UpdateCheckResult
+import com.malubifrost.app.firmware.openFirmwareOutput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -57,11 +61,20 @@ fun DownloadPage() {
     var result by remember { mutableStateOf<FirmwareUpdateInfo?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var autoCheckedKey by remember { mutableStateOf<String?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf<DownloadProgress?>(null) }
+    var downloadMessage by remember { mutableStateOf<String?>(null) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
+    var downloadedPath by remember { mutableStateOf<String?>(null) }
 
     val scope = rememberCoroutineScope()
     val checker = remember { FirmwareUpdateChecker() }
-    DisposableEffect(checker) {
-        onDispose { checker.close() }
+    val downloader = remember { FusDownloadClient() }
+    DisposableEffect(checker, downloader) {
+        onDispose {
+            checker.close()
+            downloader.close()
+        }
     }
 
     suspend fun runCheck() {
@@ -79,6 +92,38 @@ fun DownloadPage() {
             }
         }
         working = false
+    }
+
+    suspend fun runDownload(info: FirmwareUpdateInfo) {
+        downloading = true
+        downloadError = null
+        downloadedPath = null
+        progress = null
+        try {
+            val version4 = listOf(info.pda, info.csc, info.bootloader, info.pda).joinToString("/")
+            val binary = downloader.binaryInform(info.model, info.region, version4)
+            downloadMessage = "Iniciando ${binary.fileName} (${formatSize(binary.sizeBytes)})…"
+            downloader.binaryInit(binary, info.region)
+            val outputName = binary.fileName.removeSuffix(".enc4") + ".zip"
+            val output = openFirmwareOutput(outputName)
+            try {
+                downloader.download(
+                    binary,
+                    onProgress = { progress = it },
+                    onChunk = { output.write(it) },
+                )
+            } finally {
+                output.close()
+            }
+            downloadedPath = output.path()
+            downloadMessage = "Download concluído: $outputName"
+        } catch (e: Exception) {
+            downloadError = "Falha no download: ${e.message ?: "erro desconhecido"}"
+            downloadMessage = null
+        } finally {
+            progress = null
+            downloading = false
+        }
     }
 
     // Consulta automática do PDA assim que modelo e CSC estiverem completos.
@@ -177,6 +222,35 @@ fun DownloadPage() {
                         )
                     }
                     SecondaryButton("Usar PDA mais recente", onClick = { pda = info.pda })
+                    PrimaryButton(
+                        text = if (downloading) "Baixando…" else "Baixar firmware",
+                        onClick = { scope.launch { runDownload(info) } },
+                        enabled = !downloading && !working,
+                    )
+                    if (downloading) {
+                        val p = progress
+                        if (p != null && p.total > 0) {
+                            LinearProgressIndicator(
+                                progress = { (p.downloaded.toFloat() / p.total.toFloat()).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Text(
+                                "${formatSize(p.downloaded)} / ${formatSize(p.total)}",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        } else {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                    downloadMessage?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall)
+                    }
+                    downloadedPath?.let {
+                        Text("Salvo em: $it", style = MaterialTheme.typography.bodySmall)
+                    }
+                    downloadError?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
 
