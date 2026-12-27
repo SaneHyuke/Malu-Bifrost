@@ -33,18 +33,18 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Build release APK
-        run: gradle :common:assembleRelease --stacktrace
+        run: gradle :android:assembleRelease --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Malu-Bifrost-Android
-          path: common/build/outputs/apk/release/common-release-unsigned.apk
+          path: android/build/outputs/apk/release/android-release-unsigned.apk
 
       - name: Attach APK to release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: common/build/outputs/apk/release/common-release-unsigned.apk
+          artifacts: android/build/outputs/apk/release/android-release-unsigned.apk
           tag: ${{ github.ref_name }}
           allowUpdates: true
           replacesArtifacts: false

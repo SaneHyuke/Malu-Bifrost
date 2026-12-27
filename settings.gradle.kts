@@ -18,4 +18,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "MaluBifrost"
 include(":common")
+include(":android")
 include(":desktop")

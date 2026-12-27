@@ -2,7 +2,7 @@ plugins {
     kotlin("multiplatform")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
-    id("com.android.application")
+    id("com.android.library")
 }
 
 android {
@@ -10,11 +10,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.malubifrost.app"
         minSdk = 26
-        targetSdk = 36
-        versionCode = 21000
-        versionName = "2.1.0"
     }
 
     compileOptions {

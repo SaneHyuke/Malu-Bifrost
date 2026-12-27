@@ -76,7 +76,11 @@ jobs:
       - name: Build Windows EXE installer and uber JAR
         shell: pwsh
         run: |
-          $env:PATH = "C:\Program Files (x86)\WiX Toolset v3.14\bin;$env:PATH"
+          $wix = @(
+            "C:\Program Files (x86)\WiX Toolset v3.14\bin",
+            "C:\Program Files (x86)\WiX Toolset v3.11\bin"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($wix) { $env:PATH = "$wix;$env:PATH" }
           gradle :desktop:packageExe :desktop:packageUberJarForCurrentOS --stacktrace
 
       - name: Upload Windows artifacts

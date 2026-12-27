@@ -26,7 +26,8 @@
 
 ```
 MaluBifrost/
-├── common/            # Kotlin Multiplatform: UI Compose compartilhada + Android (androidMain)
+├── common/            # Kotlin Multiplatform: UI Compose compartilhada (Android library + JVM)
+├── android/           # App Android (APK) — depende de :common
 ├── desktop/           # Compose Desktop (JVM) — Main.kt e empacotamento
 ├── tools/malu_icons/  # Gerador de todos os ícones (Pillow + numpy)
 ├── marketing/         # Logo 1024px para lojas/social
@@ -70,7 +71,7 @@ localmente instale o [WiX Toolset 3.11](https://wixtoolset.org/releases/)):
 
 ## GitHub Actions e Releases
 
-- `.github/workflows/android.yml`: executa em `release: published` e em `workflow_dispatch`; gera e anexa `common-release-unsigned.apk` (artifact **Malu-Bifrost-Android**).
+- `.github/workflows/android.yml`: executa em `release: published` e em `workflow_dispatch`; gera e anexa `android-release-unsigned.apk` (artifact **Malu-Bifrost-Android**).
 - `.github/workflows/desktop.yml`: gera **DEB + RPM + JAR (Linux)** em `ubuntu-latest` e **EXE instalador + JAR (Windows)** em `windows-latest`, anexando todos os arquivos na release (artifacts **Malu-Bifrost-Linux** e **Malu-Bifrost-Windows**). Também pode ser disparado manualmente em *Actions → Desktop Build (Malu Bifrost) → Run workflow* para baixar os pacotes sem publicar uma release.
 
 
