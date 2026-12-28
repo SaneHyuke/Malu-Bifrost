@@ -12,12 +12,12 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Exe)
             packageName = "malu-bifrost"
-            packageVersion = "2.1.0"
+            packageVersion = "2.1.1"
             vendor = "Sane Hyuke"
             description = "Malu Bifrost — Samsung firmware downloader"
             linux {
                 iconFile.set(project.file("src/main/resources/icon.png"))
-                debPackageVersion = "2.1.0-2"
+                debPackageVersion = "2.1.1-1"
             }
             windows {
                 iconFile.set(project.file("src/main/resources/icon.ico"))

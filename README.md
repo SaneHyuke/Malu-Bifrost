@@ -5,7 +5,7 @@
 ![Malu Bifrost — verificação automática de PDA](marketing/screenshot-linux.png)
 
 - **Mantenedor:** Sane Hyuke
-- **Versão:** 2.1.0
+- **Versão:** 2.1.1
 - **Licença:** MIT (Copyright (c) 2026 Sane Hyuke)
 - **Plataformas:** Windows, Linux, macOS e Android
 
@@ -47,7 +47,7 @@ MaluBifrost/
 ```bash
 # JAR executável
 ./gradlew :desktop:packageUberJarForCurrentOS
-# artefato: desktop/build/compose/jars/malu-bifrost-linux-x64-2.1.0.jar
+# artefato: desktop/build/compose/jars/malu-bifrost-linux-x64-2.1.1.jar
 java -jar desktop/build/compose/jars/*.jar
 
 # Instaladores DEB (sem dependências) / RPM (requer fakeroot e rpm)
@@ -66,7 +66,7 @@ localmente instale o [WiX Toolset 3.11](https://wixtoolset.org/releases/)):
 ```powershell
 .\gradlew.bat :desktop:packageExe :desktop:packageUberJarForCurrentOS
 # artefatos: desktop/build/compose/binaries/main/exe/*.exe
-#            desktop/build/compose/jars/malu-bifrost-windows-x64-2.1.0.jar
+#            desktop/build/compose/jars/malu-bifrost-windows-x64-2.1.1.jar
 ```
 
 ## GitHub Actions e Releases
@@ -75,7 +75,7 @@ localmente instale o [WiX Toolset 3.11](https://wixtoolset.org/releases/)):
 - `.github/workflows/desktop.yml`: gera **DEB + RPM + JAR (Linux)** em `ubuntu-latest` e **EXE instalador + JAR (Windows)** em `windows-latest`, anexando todos os arquivos na release (artifacts **Malu-Bifrost-Linux** e **Malu-Bifrost-Windows**). Também pode ser disparado manualmente em *Actions → Desktop Build (Malu Bifrost) → Run workflow* para baixar os pacotes sem publicar uma release.
 
 
-Para publicar: crie uma tag `v2.1.0` e publique uma release no GitHub; os workflows
+Para publicar: crie uma tag `v2.1.1` e publique uma release no GitHub; os workflows
 disparam automaticamente e colocam os artefatos na página da release.
 
 ## Gerar ícones
