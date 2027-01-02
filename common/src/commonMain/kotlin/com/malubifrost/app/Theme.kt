@@ -12,47 +12,51 @@ import androidx.compose.ui.unit.dp
 private val LightColors = lightColorScheme(
     primary = Color(0xFF0B63E5),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD6E6FF),
+    primaryContainer = Color(0xFFEAF2FF),
     onPrimaryContainer = Color(0xFF083E8C),
     secondary = Color(0xFF7C5CF6),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE7DEFF),
+    secondaryContainer = Color(0xFFEDE9FE),
+    onSecondaryContainer = Color(0xFF4C1D95),
     tertiary = Color(0xFF00A896),
     onTertiary = Color.White,
-    background = Color(0xFFF6F8FC),
-    onBackground = Color(0xFF1A1C1E),
+    background = Color(0xFFF6F8FB),
+    onBackground = Color(0xFF0F172A),
     surface = Color.White,
-    onSurface = Color(0xFF1A1C1E),
-    onSurfaceVariant = Color(0xFF5B616E),
-    surfaceVariant = Color(0xFFE8EDF6),
-    outline = Color(0xFFB8C2D4)
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFFF1F5F9),
+    onSurfaceVariant = Color(0xFF475569),
+    outline = Color(0xFFCBD5E1),
+    outlineVariant = Color(0xFFE2E8F0),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9EC5FF),
-    onPrimary = Color(0xFF083E8C),
-    primaryContainer = Color(0xFF0B4A9E),
-    onPrimaryContainer = Color(0xFFD6E6FF),
-    secondary = Color(0xFFC4B0FF),
-    onSecondary = Color(0xFF37218A),
+    primary = Color(0xFF3B82F6),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF172B4D),
+    onPrimaryContainer = Color(0xFFBFDBFE),
+    secondary = Color(0xFFA78BFA),
+    onSecondary = Color(0xFF1E1B4B),
     secondaryContainer = Color(0xFF2E2370),
-    tertiary = Color(0xFF7BD9CB),
-    onTertiary = Color(0xFF003833),
-    background = Color(0xFF0E1218),
-    onBackground = Color(0xFFE3E7EE),
-    surface = Color(0xFF161B23),
-    onSurface = Color(0xFFE3E7EE),
-    onSurfaceVariant = Color(0xFFA9B2C0),
-    surfaceVariant = Color(0xFF262D38),
-    outline = Color(0xFF4A5568)
+    onSecondaryContainer = Color(0xFFDDD6FE),
+    tertiary = Color(0xFF2DD4BF),
+    onTertiary = Color(0xFF042F2E),
+    background = Color(0xFF0B1017),
+    onBackground = Color(0xFFE6ECF5),
+    surface = Color(0xFF111827),
+    onSurface = Color(0xFFE6ECF5),
+    surfaceVariant = Color(0xFF1E293B),
+    onSurfaceVariant = Color(0xFF94A3B8),
+    outline = Color(0xFF334155),
+    outlineVariant = Color(0xFF1E293B),
 )
 
 private val MaluShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
 @Composable
@@ -60,6 +64,6 @@ fun MaluTheme(darkTheme: Boolean = false, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         shapes = MaluShapes,
-        content = content
+        content = content,
     )
 }
